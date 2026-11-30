@@ -166,7 +166,17 @@ avec un seul thread hmutex et freq sont tres proches en terme de temps , car il 
 ## Question 9
 
 ```text
-Trace à compléter.
+
+Oui ça fonctionne
+┌──(ania㉿kali)-[~/PSCR-TME/TME3/build-release]
+└─$ ./countword ../WarAndPeace.txt mt_hfine 1
+Preparing to parse ../WarAndPeace.txt (mode=mt_hfine N=1), containing 3235342 bytes
+Total runtime (wall clock) : 188 ms
+                                                                                                                    
+┌──(ania㉿kali)-[~/PSCR-TME/TME3/build-release]
+└─$ ../check.sh freqstd.freq mt_hfine.freq   
+All files are identical
+
 ```
 
 ## Question 10

@@ -13,6 +13,7 @@
 #include "HashMapAtomic.h"
 #include "HashMapMT.h"
 #include "HashMap.h"
+#include "HashMapFine.h"
 #include "FileUtils.h"
 
 using namespace std;
@@ -299,13 +300,29 @@ else if (mode == "mt_hmutex") {
         pairs = hm.toKeyValuePairs();
         unique_words = pairs.size();
         pr::printResults(total_words, unique_words, pairs, mode + ".freq");
+} else if(mode== "mt_hfine"){
+                std::atomic<size_t> total_words = 0;
+                size_t unique_words = 0;
+                HashMapFine<std::string, int> hm;
+                std::vector<std::thread> ths;
+                auto parts = pr::partition(filename, file_size, num_threads);
+                ths.reserve(num_threads);
+                for (size_t i = 0; i < parts.size() - 1; ++i) {
+                ths.emplace_back([&, i]() {
+                pr::processRange(filename, parts[i], parts[i+1], [&](const std::string& word) {
+                        total_words++;
+                        hm.incrementFrequency(word);
+                });
+                  });
+                }
+                for(auto& t:ths) t.join(); //attend la fin de chaque thread , evite la fin du main sans que les thread aient finis leurs jobs 
+                
+                pairs=hm.toKeyValuePairs();
+                unique_words = pairs.size();
+                pr::printResults(total_words, unique_words, pairs, mode + ".freq");
+
+
 }
-
-
-        
-        
-
-
         else {
                 cerr << "Unknown mode '" << mode << "'. Supported modes: freqstd, freqstdf, freq, partition, mt_naive" << endl;
                 return 1;

@@ -1,4 +1,4 @@
-# TME 3 — countword en concurrence
+dir# TME 3 — countword en concurrence
 
 Le sujet PDF contient les questions. Travaillez dans `src/main.cpp`, puis dans les
 conteneurs pour les approfondissements. Consignez vos réponses et traces dans

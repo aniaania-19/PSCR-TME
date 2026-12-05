@@ -23,9 +23,19 @@ void treatImage(FileQueue& fileQueue, const std::filesystem::path& outputFolder)
 
 void reader(FileQueue& fileQueue, ImageTaskQueue& imageQueue) {
     pr::thread_timer timer;
-    // Q4 : compléter la boucle de cette étape.
-    (void)fileQueue;
-    (void)imageQueue;
+    while(true){
+    pr::path p=fileQueue.pop();
+    if(p==FILE_POISON){
+        break;
+    }
+    QImage image=loadImage(p);
+    if(image==NULL){
+        continue;
+    }
+    else{
+        TaskData* ptr=new TaskData{image,p};
+        imageQueue.push(ptr)
+    }}
     std::stringstream ss;
     ss << "Thread " << std::this_thread::get_id() << " (reader): " << timer << " ms CPU\n";
     std::cout << ss.str();
@@ -33,10 +43,10 @@ void reader(FileQueue& fileQueue, ImageTaskQueue& imageQueue) {
 
 void resizer(ImageTaskQueue& imageQueue, ImageTaskQueue& resizedQueue) {
     pr::thread_timer timer;
-    // Q4 : compléter la boucle de cette étape.
-    (void)imageQueue;
-    (void)resizedQueue;
-    std::stringstream ss;
+    TaskData*  t=imageQueue.pop();
+    if(t==TASK_POISON) break;
+    t->image=resizeImage(t->image);
+    resizedQueue.push(t);
     ss << "Thread " << std::this_thread::get_id() << " (resizer): " << timer << " ms CPU\n";
     std::cout << ss.str();
 }
